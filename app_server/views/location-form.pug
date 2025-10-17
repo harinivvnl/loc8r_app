@@ -1,0 +1,48 @@
+//- app_server/views/location-form.pug
+extends layout
+
+block content
+  h1 Add / Edit Location
+  if error
+    p.alert.alert-danger= error
+
+  form(method='post', action='/api/locations')
+    .form-group
+      label(for='name') Name
+      input#name.form-control(type='text', name='name', required)
+
+    .form-group
+      label(for='address') Address
+      input#address.form-control(type='text', name='address', required)
+
+    .form-group
+      label(for='facilities') Facilities (comma-separated)
+      input#facilities.form-control(type='text', name='facilities')
+
+    .form-group
+      label(for='rating') Rating (0-5)
+      input#rating.form-control(type='number', min='0', max='5', name='rating')
+
+    .form-group
+      label(for='lat') Latitude
+      input#lat.form-control(type='text', name='lat', placeholder='e.g. 51.378091')
+
+    .form-group
+      label(for='lng') Longitude
+      input#lng.form-control(type='text', name='lng', placeholder='e.g. -0.7992599')
+
+    // Opening Times
+    h3 Opening Times
+    .form-row
+      label(for='days1') Days
+      input#days1.form-control(type='text', name='days1', placeholder='Mon-Fri')
+      label(for='opening1') Opening
+      input#opening1.form-control(type='time', name='opening1')
+      label(for='closing1') Closing
+      input#closing1.form-control(type='time', name='closing1')
+      label(for='closed1') Closed?
+      input#closed1(type='checkbox', name='closed1')
+
+    br
+    button.btn.btn-primary(type='submit') Save Location
+

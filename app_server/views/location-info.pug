@@ -1,0 +1,103 @@
+extends layout
+include _includes/sharedHTMLfunctions
+
+block content
+  // PAGE HEADER
+  .row.page-header
+    .col-lg-12
+      h1= location.name
+        if location.rating != null
+          span.badge.bg-warning.text-dark.ms-2 #{location.rating.toFixed(1)} ★
+        else
+          span.text-muted.ms-2 No rating yet
+
+  .row
+    // LEFT COLUMN: Opening Hours
+    .col-xs-12.col-sm-4
+      h2 Opening Hours
+      if location.openingTimes && location.openingTimes.length
+        ul.list-group
+          each ot in location.openingTimes
+            li.list-group-item
+              if ot.closed
+                span.text-danger #{ot.days}: Closed
+              else
+                | #{ot.days}: #{ot.opening} – #{ot.closing}
+      else
+        p.text-muted No opening times available.
+
+    // MIDDLE COLUMN: Map
+    .col-xs-12.col-sm-4
+      h2 Location Map
+      #map(style="width:100%;height:250px; border:1px solid #ccc;")
+
+    // RIGHT COLUMN: About
+    .col-xs-12.col-sm-4
+      h2 About #{location.name}
+      if location.description
+        p= location.description
+      else
+        p
+          | #{location.name} is listed on Loc8r because it has accessible wifi and 
+          | space to sit down with your laptop and get some work done.
+
+  hr
+
+  // FACILITIES
+  h2 Facilities
+  if location.facilities && location.facilities.length
+    each f in location.facilities
+      span.badge.bg-info.text-dark.me-1.mb-1 #{f}
+  else
+    p.text-muted No facilities listed.
+
+  hr
+
+  // REVIEWS
+  h2 Customer Reviews
+  if location.reviews && location.reviews.length
+    each r in location.reviews
+      .card.mb-3
+        .card-body
+          strong= r.author
+          if r.rating != null
+            span.badge.bg-warning.text-dark.ms-2 #{r.rating} ★
+          p.mt-2= r.reviewText
+          small.text-muted
+            | #{r.createdOn ? new Date(r.createdOn).toDateString() : ''}
+          // --- Review Actions ---
+          .mt-2
+            a.btn.btn-sm.btn-warning.me-2(href=`/location/${location._id}/review/${r._id}/edit`) ✏️ Edit
+            form(method="post", action=`/location/${location._id}/review/${r._id}/delete`, class="d-inline")
+              button.btn.btn-sm.btn-danger(type="submit") 🗑 Delete
+  else
+    p.text-muted No reviews yet.
+
+  // ADD REVIEW & BACK BUTTON
+  .mt-3
+    a.btn.btn-success(href=`/location/${location._id}/review/add`) Add Review
+    a.btn.btn-secondary.ms-2(href="/") ⬅ Back to Home
+
+  // LEAFLET CSS & JS
+  link(rel="stylesheet", href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css")
+  script(src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js")
+
+  // LEAFLET MAP SCRIPT
+  script.
+    document.addEventListener("DOMContentLoaded", function() {
+      var lat = !{JSON.stringify(location.coords ? location.coords.coordinates[1] : 0)};
+      var lng = !{JSON.stringify(location.coords ? location.coords.coordinates[0] : 0)};
+
+      if (lat && lng) {
+        var map = L.map('map').setView([lat, lng], 15);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        L.marker([lat, lng]).addTo(map)
+          .bindPopup("#{location.name}")
+          .openPopup();
+      }
+    });

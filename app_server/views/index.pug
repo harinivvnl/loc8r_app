@@ -1,0 +1,33 @@
+extends layout
+include _includes/sharedHTMLfunctions
+
+block content
+  .row.page-header
+    .col-lg-12
+      h1 #{pageHeader.title}
+      small.text-muted #{pageHeader.strapline}
+
+  if locations && locations.length
+    .row
+      each location in locations
+        .col-xs-12.col-sm-6.col-md-4
+          .card.mb-3.shadow-sm
+            .card-body
+              h4.card-title
+                a(href=`/location/${location._id}`) #{location.name}
+              p.card-text.text-muted #{location.address}
+              if location.facilities && location.facilities.length
+                p
+                  strong Facilities:
+                  |  #{location.facilities.join(', ')}
+              if location.rating
+                p
+                  strong Rating:
+                  +outputRating(location.rating)
+              if location.dist && location.dist.calculated
+                p
+                  small.text-muted= (location.dist.calculated / 1000).toFixed(2) + ' km away'
+              a.btn.btn-primary.mt-2(href=`/location/${location._id}`) View details
+  else
+    p.text-muted.mt-3 No locations found nearby. Try adding one!
+

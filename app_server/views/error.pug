@@ -1,0 +1,14 @@
+extends layout
+
+block content
+  .container.mt-5
+    .alert.alert-danger(role="alert")
+      h4.alert-heading ❌ An error occurred
+      if message
+        p.lead= message
+      if status
+        p Status code: #{status}
+    if error && error.stack
+      pre.bg-light.p-3.mt-3(style="white-space: pre-wrap;")= error.stack
+
+    a.btn.btn-secondary.mt-4(href="/") ⬅️ Back to Home

@@ -1,0 +1,28 @@
+extends layout
+
+block content
+  .row
+    .col-md-8.col-sm-12
+      h1= title
+
+      form(method="post", action=(review && review._id 
+        ? `/location/${locationid}/review/${review._id}/edit` 
+        : `/location/${locationid}/review/add`))
+        
+        .form-group
+          label(for="author") Your Name
+          input.form-control(type="text", name="author", id="author", required, value=review ? review.author : '')
+
+        .form-group
+          label(for="rating") Rating (1–5)
+          select.form-control(name="rating", id="rating")
+            - for (var i = 1; i <= 5; i++)
+              option(value=i selected=(review && review.rating==i) ? true : false)= i
+
+        .form-group
+          label(for="reviewText") Review
+          textarea.form-control(name="reviewText", id="reviewText", rows="5")= review ? review.reviewText : ''
+
+        button.btn.btn-primary(type="submit") Save
+        a.btn.btn-secondary(href=`/location/${locationid}`) Cancel
+

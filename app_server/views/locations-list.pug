@@ -1,0 +1,54 @@
+extends layout
+include _includes/sharedHTMLfunctions
+
+block content
+  .row.page-header.mb-4
+    .col-lg-8.col-md-6
+      h1= pageHeader.title || 'All Locations'
+      if pageHeader.strapline
+        p.lead.text-muted= pageHeader.strapline
+    .col-lg-4.col-md-6.text-end
+      a.btn.btn-success.mt-2(href='/location/add') Add New Location
+
+  if locations && locations.length
+    .row
+      each loc in locations
+        .col-xs-12.col-sm-6.col-md-4
+          .card.mb-4.shadow-sm.h-100
+            .card-body.d-flex.flex-column
+              // Title + rating
+              h4.card-title.mb-2
+                a(href=`/location/${loc._id}`)= loc.name
+                if loc.rating
+                  span.badge.bg-warning.text-dark.ms-2 #{loc.rating.toFixed(1)} ★
+                else
+                  span.text-muted.ms-2 No rating
+
+              // Address
+              p.text-muted.mb-2
+                i.bi.bi-geo-alt.me-1
+                | #{loc.address}
+
+              // Facilities
+              if loc.facilities && loc.facilities.length
+                p.mb-2
+                  strong Facilities:
+                  |  #{loc.facilities.join(', ')}
+
+              // Distance (if nearby query)
+              if loc.dist && loc.dist.calculated
+                p.small.text-muted.mb-3
+                  i.bi.bi-map.me-1
+                  | #{(loc.dist.calculated / 1000).toFixed(2)} km away
+
+              // Spacer pushes buttons to bottom
+              .flex-grow-1
+
+              // CRUD Buttons
+              .d-flex.justify-content-between.mt-3
+                a.btn.btn-primary.btn-sm.flex-fill.me-1(href=`/location/${loc._id}`) 👁 View
+                a.btn.btn-outline-secondary.btn-sm.flex-fill.me-1(href=`/location/${loc._id}/edit`) ✏️ Edit
+                form(method='post', action=`/location/${loc._id}/delete`, class='flex-fill', onsubmit="return confirm('Are you sure you want to delete this location?');")
+                  button.btn.btn-outline-danger.btn-sm.w-100(type='submit') 🗑 Delete
+  else
+    p.text-muted.mt-3 No locations found. Try adding one!

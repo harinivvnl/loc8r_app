@@ -1,0 +1,49 @@
+extends layout
+
+block content
+  h1 ✏️ Edit Location
+
+  form(method='post', action=`/location/${location._id}/edit`, onsubmit="return validateCoords();")
+    .mb-3
+      label.form-label(for='name') Name
+      input.form-control(type='text', name='name', value=location.name, required)
+
+    .mb-3
+      label.form-label(for='address') Address
+      input.form-control(type='text', name='address', value=location.address, required)
+
+    .mb-3
+      label.form-label(for='rating') Rating (0–5)
+      input.form-control(type='number', name='rating', min='0', max='5', value=location.rating)
+
+    .mb-3
+      label.form-label(for='facilities') Facilities (comma-separated)
+      input.form-control(type='text', name='facilities', value=location.facilities.join(', '))
+
+    //  GeoJSON coords (lat + lng)
+    .mb-3
+      label.form-label(for='lat') Latitude
+      input.form-control(type='number', name='lat', step='any', min='-90', max='90', value=location.coords.coordinates[1])
+
+    .mb-3
+      label.form-label(for='lng') Longitude
+      input.form-control(type='number', name='lng', step='any', min='-180', max='180', value=location.coords.coordinates[0])
+
+    button.btn.btn-primary(type='submit') Update Location
+
+  // JS validation
+  script.
+    function validateCoords() {
+      const lat = parseFloat(document.querySelector("[name='lat']").value);
+      const lng = parseFloat(document.querySelector("[name='lng']").value);
+      if (isNaN(lat) || lat < -90 || lat > 90) {
+        alert("❌ Latitude must be a number between -90 and 90");
+        return false;
+      }
+      if (isNaN(lng) || lng < -180 || lng > 180) {
+        alert("❌ Longitude must be a number between -180 and 180");
+        return false;
+      }
+      return true;
+    }
+
